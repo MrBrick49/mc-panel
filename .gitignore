@@ -1,0 +1,11 @@
+.env
+node_modules/
+data/
+minecraft-server/
+scratch/
+dist/
+
+*.log
+*.log.gz
+*.jar
+session.lock

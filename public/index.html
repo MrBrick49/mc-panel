@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Minecraft Server Panel</title>
+    <meta name="description"
+        content="Einfaches und leistungsstarkes Webpanel zur Steuerung deines Minecraft-Servers." />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/606/606552.png" />
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-noise"></div>
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+    <div class="ambient-orb orb-c"></div>
+
+    <div class="login-screen hidden" id="setupScreen">
+        <div class="card login-card setup-card">
+            <span class="login-kicker">First Run</span>
+            <h1>MC Panel einrichten</h1>
+            <p>Lege beim ersten Start dein Admin-Passwort fest. Die Konfiguration wird lokal auf diesem Rechner
+                gespeichert.</p>
+            <div class="auth-stack">
+                <input type="password" id="setupPasswordInput" placeholder="Neues Admin-Passwort" />
+                <input type="password" id="setupPasswordConfirmInput" placeholder="Passwort wiederholen" />
+                <input type="text" id="setupCurseForgeInput" placeholder="CurseForge API-Key (optional)" />
+            </div>
+            <div class="auth-note">
+                Mindestens 6 Zeichen. Der CurseForge-Schlüssel ist nur nötig, wenn du Modpacks direkt aus dem Panel
+                laden willst.
+            </div>
+            <button id="setupBtn">Einrichtung abschließen</button>
+            <div class="message" id="setupMessage"></div>
+        </div>
+    </div>
+
+    <div class="login-screen hidden" id="loginScreen">
+        <div class="card login-card">
+            <span class="login-kicker">Control Room</span>
+            <h1>Minecraft Panel</h1>
+            <p>Logge dich mit deinem Admin-Passwort oder einem Gastcode ein.</p>
+            <input type="password" id="passwordInput" placeholder="Passwort oder Gastcode" />
+            <button id="loginBtn">Einloggen</button>
+            <div class="message" id="loginMessage"></div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-summary">
+                <div class="sidebar-stat">
+                    <span>Server</span>
+                    <strong id="serverCountValue">0</strong>
+                </div>
+                <div class="sidebar-stat">
+                    <span>Auswahl</span>
+                    <strong id="serverSelectionValue">Kein Server</strong>
+                </div>
+            </div>
+            <div class="sidebar-header">
+                <h2>Server</h2>
+                <button id="addServerBtn" title="Neuen Server hinzufügen">+</button>
+            </div>
+            <div class="server-list" id="serverList">
+                <!-- Server items go here -->
+            </div>
+            <div class="sidebar-footer">
+                <button class="sidebar-settings-btn" id="sidebarSettingsBtn" type="button" title="App-Einstellungen">
+                    <i data-lucide="settings-2"></i>
+                    <span>Einstellungen</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="app hidden" id="app">
+            <header class="topbar" data-animate>
+                <div class="topbar-left">
+                    <h1 id="currentServerName">Minecraft Server Panel</h1>
+                    <p>Steuere deinen Server direkt im Browser</p>
+                </div>
+                <div class="topbar-right">
+                    <nav class="tabs">
+                        <button class="tab-btn active" data-tab="dashboard">
+                            <i data-lucide="layout-dashboard"></i> Dashboard
+                        </button>
+                        <button class="tab-btn" data-tab="playit">
+                            <i data-lucide="globe"></i> Playit
+                        </button>
+                        <button class="tab-btn" data-tab="files">
+                            <i data-lucide="folder-closed"></i> Dateimanager
+                        </button>
+                    </nav>
+                    <div class="status-box" id="statusBox">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusText">Unbekannt</span>
+                    </div>
+                </div>
+            </header>
+
+            <section class="overview-strip" data-animate>
+                <article class="overview-card" data-animate>
+                    <span>Ausgewählt</span>
+                    <strong id="overviewServerValue">-</strong>
+                    <small id="overviewServerHint">Wähle links einen Server.</small>
+                </article>
+                <article class="overview-card" data-animate>
+                    <span>Startdatei</span>
+                    <strong id="overviewJarValue">-</strong>
+                    <small id="overviewJarHint">Noch keine JAR aktiv.</small>
+                </article>
+                <article class="overview-card" data-animate>
+                    <span>Live-Status</span>
+                    <strong id="overviewLiveValue">Offline</strong>
+                    <small id="overviewLiveHint">Logs und Telemetrie erscheinen nach dem Start.</small>
+                </article>
+            </section>
+
+            <div id="tab-dashboard" class="tab-content">
+                <section class="card dashboard-hero animate-on-load" data-animate>
+                    <div class="hero-copy">
+                        <span class="hero-eyebrow"><i data-lucide="sparkles"></i> Live Telemetrie</span>
+                        <h2 class="hero-title">Mehr Bewegung, mehr Überblick.</h2>
+                        <p class="hero-subtitle">CPU, RAM und Laufzeit aktualisieren sich automatisch, damit du
+                            Lastspitzen sofort erkennst.</p>
+                    </div>
+                    <div class="hero-stats">
+                        <div class="hero-stat">
+                            <span>CPU</span>
+                            <strong id="heroCpuValue">-</strong>
+                            <small id="heroCpuHint">Warte auf Lastdaten</small>
+                        </div>
+                        <div class="hero-stat">
+                            <span>RAM</span>
+                            <strong id="heroMemoryValue">-</strong>
+                            <small id="heroMemoryHint">Noch keine Messwerte</small>
+                        </div>
+                        <div class="hero-stat">
+                            <span>Laufzeit</span>
+                            <strong id="heroUptimeValue">-</strong>
+                            <small id="heroUptimeHint">Server ist aktuell offline</small>
+                        </div>
+                    </div>
+                </section>
+
+                <main class="grid dashboard-grid">
+                    <section class="card controls" data-animate>
+                        <h2><i data-lucide="sliders"></i> Steuerung</h2>
+                        <div class="control-actions">
+                            <div class="button-row">
+                                <button class="start" id="startBtn"><i data-lucide="play"></i> Start</button>
+                                <button class="stop" id="stopBtn"><i data-lucide="square"></i> Stop</button>
+                                <button class="restart" id="restartBtn"><i data-lucide="refresh-cw"></i>
+                                    Restart</button>
+                            </div>
+                            <div class="control-danger-row">
+                                <button class="delete-server-btn" id="deleteServerBtn">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Server löschen</span>
+                                    <small>nur offline</small>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="info-list">
+                            <div class="info-card">
+                                <strong>PID</strong>
+                                <span class="info-value info-value-mono" id="pidValue">-</span>
+                            </div>
+                            <div class="info-card">
+                                <strong>Typ</strong>
+                                <span class="info-value" id="serverTypeValue">-</span>
+                            </div>
+                            <div class="info-card">
+                                <strong>RAM-Limit</strong>
+                                <span class="info-value info-value-mono" id="memoryValue">-</span>
+                            </div>
+                            <div class="info-card info-card-wide">
+                                <strong>Jar</strong>
+                                <span class="info-value info-value-mono" id="jarValue">-</span>
+                            </div>
+                            <div class="info-card info-card-accent">
+                                <strong>Verbund</strong>
+                                <span class="info-value" id="networkTargetValue">-</span>
+                            </div>
+                            <div class="info-card info-card-full">
+                                <strong>ID</strong>
+                                <span class="info-value info-value-mono" id="idValue">-</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card commands" data-animate>
+                        <h2><i data-lucide="memory-stick"></i> Leistung</h2>
+                        <div class="performance-grid">
+                            <div class="performance-panel cpu-panel">
+                                <div class="performance-topline">
+                                    <span>CPU-Auslastung</span>
+                                    <strong id="cpuUsageValue">-</strong>
+                                </div>
+                                <div class="memory-bar cpu-bar">
+                                    <div class="memory-bar-fill cpu-bar-fill" id="cpuBarFill"></div>
+                                </div>
+                                <div class="performance-meta">
+                                    <span>Live-CPU</span>
+                                    <span id="cpuPercentValue">-</span>
+                                </div>
+                            </div>
+
+                            <div class="performance-panel">
+                                <div class="performance-topline">
+                                    <span>Aktuelle RAM-Nutzung</span>
+                                    <strong id="memoryUsageValue">-</strong>
+                                </div>
+                                <div class="memory-bar">
+                                    <div class="memory-bar-fill" id="memoryBarFill"></div>
+                                </div>
+                                <div class="performance-meta">
+                                    <span>Limit: <span id="memoryLimitValue">-</span></span>
+                                    <span id="memoryPercentValue">-</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="performance-summary-row">
+                            <div class="performance-summary-card">
+                                <span>Server-Laufzeit</span>
+                                <strong id="uptimeValue">-</strong>
+                                <small id="metricsUpdatedValue">Noch keine Live-Daten</small>
+                            </div>
+                            <div class="performance-summary-card">
+                                <span>Status</span>
+                                <strong id="metricStatusValue">Offline</strong>
+                                <small id="metricHintValue">CPU und RAM werden live aktualisiert.</small>
+                            </div>
+                        </div>
+                        <div class="ram-settings">
+                            <label for="ramInput">RAM anpassen</label>
+                            <div class="ram-input-row">
+                                <input type="text" id="ramInput" placeholder="z. B. 4G oder 4096M" />
+                                <button id="saveRamBtn">Speichern</button>
+                            </div>
+                            <div class="ram-help" id="ramApplyInfo">Format: z. B. 4G oder 4096M.</div>
+                            <div class="message" id="settingsMessage"></div>
+                        </div>
+                    </section>
+
+                    <section class="card logs full-width" data-animate>
+                        <div class="logs-header">
+                            <h2><i data-lucide="activity"></i> Live-Logs</h2>
+                            <button id="clearLogsBtn"><i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                Ansicht leeren</button>
+                        </div>
+                        <div class="log-console">
+                            <pre id="logOutput"></pre>
+                            <div class="log-input-row">
+                                <span class="log-prompt">&gt;</span>
+                                <input type="text" id="commandInput"
+                                    placeholder="Befehl direkt in die Konsole schreiben..." />
+                                <button id="sendCommandBtn">Senden</button>
+                            </div>
+                            <div class="quick-actions log-quick-actions">
+                                <button data-cmd="list">Spieler anzeigen</button>
+                                <button data-cmd="save-all">Welt speichern</button>
+                                <button data-cmd="time set day">Tag setzen</button>
+                                <button data-cmd="weather clear">Wetter klar</button>
+                            </div>
+                        </div>
+                        <div class="message" id="commandMessage"></div>
+                    </section>
+                </main>
+            </div>
+
+            <div id="tab-playit" class="tab-content hidden">
+                <main class="playit-layout">
+                    <section class="card playit-card" data-animate>
+                        <div class="playit-header-row playit-tab-header">
+                            <div>
+                                <h2><i data-lucide="globe"></i> Playit.gg</h2>
+                                <p class="playit-intro">Hier kannst du nur die externe Playit-Adresse für deinen Server
+                                    hinterlegen.</p>
+                            </div>
+                        </div>
+                        <div class="playit-grid">
+                            <div><strong>Lokaler Port:</strong> <span id="playitPortValue">-</span></div>
+                            <div><strong>Extern:</strong> <span id="playitPublicValue">-</span></div>
+                        </div>
+                        <div class="playit-config">
+                            <div class="playit-address-row">
+                                <input type="text" id="playitPublicInput"
+                                    placeholder="z. B. meinserver.auto.playit.gg:12345" />
+                                <button id="savePlayitBtn" type="button">Speichern</button>
+                            </div>
+                            <div class="playit-help" id="playitHelpText">Trage hier einfach die Playit-Adresse ein, die
+                                du manuell erstellt hast.</div>
+                            <div class="message" id="playitMessage"></div>
+                        </div>
+                    </section>
+
+                    <section class="card playit-card playit-guide" data-animate>
+                        <h2><i data-lucide="list-checks"></i> Einrichtung</h2>
+                        <div class="playit-guide-steps">
+                            <p>1. Erstelle deinen Tunnel manuell bei Playit.</p>
+                            <p>2. Nutze dabei den lokalen Minecraft-Port aus diesem Tab.</p>
+                            <p>3. Trage danach die externe Adresse hier ein und speichere sie.</p>
+                        </div>
+                    </section>
+                </main>
+            </div>
+
+            <div id="tab-files" class="tab-content hidden">
+                <main class="card file-manager" data-animate>
+                    <div class="fm-header">
+                        <div class="breadcrumbs" id="breadcrumbs">/</div>
+                        <div class="fm-actions">
+                            <input type="file" id="fileUploadInput" multiple class="hidden" />
+                            <button id="uploadFilesBtn"><i data-lucide="upload"></i> Hochladen</button>
+                            <button id="refreshFilesBtn"><i data-lucide="refresh-cw"></i></button>
+                        </div>
+                    </div>
+                    <div class="file-list-container">
+                        <table class="file-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Größe</th>
+                                    <th>Zuletzt geändert</th>
+                                    <th>Aktionen</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fileListBody">
+                                <!-- Files go here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </main>
+            </div>
+
+            <div id="settingsModal" class="modal settings-modal hidden">
+                <div class="card modal-content settings-window">
+                    <div class="settings-window-header">
+                        <h2><i data-lucide="settings-2"></i> Einstellungen</h2>
+                        <button class="icon-btn" id="closeSettingsModal" type="button" title="Schliessen">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <main class="settings-layout">
+                        <section class="settings-card" data-animate>
+                            <h2><i data-lucide="settings-2"></i> App-Einstellungen</h2>
+                            <p class="settings-intro">Hier änderst du dein Admin-Passwort und verwaltest optionale
+                                Integrationen für das Panel.</p>
+
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label for="settingsCurrentPassword">Aktuelles Passwort</label>
+                                    <input type="password" id="settingsCurrentPassword"
+                                        placeholder="Nur nötig für Passwortwechsel" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsCurseForgeInput">CurseForge API-Key</label>
+                                    <input type="text" id="settingsCurseForgeInput"
+                                        placeholder="Optional für Modpack-Suche" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsNewPassword">Neues Passwort</label>
+                                    <input type="password" id="settingsNewPassword"
+                                        placeholder="Leer lassen, wenn unverändert" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsConfirmPassword">Neues Passwort wiederholen</label>
+                                    <input type="password" id="settingsConfirmPassword" placeholder="Wiederholen" />
+                                </div>
+                                <div class="form-group settings-toggle-group">
+                                    <label class="settings-checkbox-row" for="settingsRemoteAccessEnabled">
+                                        <input type="checkbox" id="settingsRemoteAccessEnabled" />
+                                        <span>LAN-Zugriff aktivieren</span>
+                                    </label>
+                                    <div class="field-help">Dann ist das Panel auch von einem anderen PC im lokalen
+                                        Netzwerk erreichbar.</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsRemoteAccessPort">LAN-Port</label>
+                                    <input type="number" id="settingsRemoteAccessPort" min="1" max="65535"
+                                        placeholder="3210" />
+                                    <div class="field-help">Beispiel: http://SERVER-IP:3210</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsPowerGatewayServer">Server bei Verbindung starten</label>
+                                    <select id="settingsPowerGatewayServer"></select>
+                                    <div class="field-help">Dieser Server wird gestartet, wenn der Raspberry-Pi-Gateway
+                                        eine Verbindung bekommt.</div>
+                                </div>
+                                <div class="form-group settings-toggle-group">
+                                    <label class="settings-checkbox-row" for="settingsHostShutdownAfterIdle">
+                                        <input type="checkbox" id="settingsHostShutdownAfterIdle" />
+                                        <span>Server-PC nach Idle-Stop herunterfahren</span>
+                                    </label>
+                                    <div class="field-help">Wenn alle verwalteten Server aus sind, faehrt Windows
+                                        automatisch herunter.</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsServerIdleMinutes">Server stoppen nach Minuten ohne
+                                        Spieler</label>
+                                    <input type="number" id="settingsServerIdleMinutes" min="1" max="1440" step="1"
+                                        placeholder="30" />
+                                    <div class="field-help">Nach dieser Zeit ohne Spieler sendet das Panel automatisch
+                                        stop.</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsHostShutdownDelayMinutes">PC herunterfahren nach weiteren
+                                        Minuten</label>
+                                    <input type="number" id="settingsHostShutdownDelayMinutes" min="0" max="1440"
+                                        step="1" placeholder="1" />
+                                    <div class="field-help">0 faehrt direkt nach dem Server-Stop herunter.</div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="settingsHostShutdownCommand">Shutdown-Befehl</label>
+                                    <input type="text" id="settingsHostShutdownCommand"
+                                        placeholder="shutdown /s /t 60" />
+                                    <div class="field-help">Standard unter Windows: shutdown /s /t 60</div>
+                                </div>
+                            </div>
+
+                            <div class="settings-meta-grid">
+                                <div class="settings-meta-item">
+                                    <span>Passwortstatus</span>
+                                    <strong id="settingsPasswordStatus">-</strong>
+                                </div>
+                                <div class="settings-meta-item">
+                                    <span>CurseForge</span>
+                                    <strong id="settingsCurseForgeStatus">-</strong>
+                                </div>
+                                <div class="settings-meta-item">
+                                    <span>LAN-Zugriff</span>
+                                    <strong id="settingsRemoteAccessStatus">Nur lokal</strong>
+                                </div>
+                            </div>
+
+                            <div class="settings-network-box">
+                                <div class="settings-network-item">
+                                    <span>Lokale Adresse auf dem Server-PC</span>
+                                    <code id="settingsRemoteLocalUrl">-</code>
+                                </div>
+                                <div class="settings-network-item">
+                                    <span>Adresse fuer deinen anderen PC</span>
+                                    <div class="settings-network-list" id="settingsRemoteLanUrls"></div>
+                                </div>
+                                <div class="field-help">Falls Windows fragt, erlaube der App den Zugriff im privaten
+                                    Netzwerk. Nach Aenderungen am LAN-Modus die App auf dem Server-PC neu starten.</div>
+                            </div>
+
+                            <div class="modal-buttons settings-actions">
+                                <button class="confirm" id="saveAppSettingsBtn" type="button">Einstellungen
+                                    speichern</button>
+                            </div>
+                            <div class="message" id="appSettingsMessage"></div>
+                        </section>
+
+                        <section class="settings-card" data-animate>
+                            <h2><i data-lucide="hard-drive"></i> Speicherorte</h2>
+                            <p class="settings-intro">Diese Ordner nutzt die installierte App lokal auf deinem Rechner.
+                            </p>
+                            <div class="settings-path-list">
+                                <div class="settings-path-item">
+                                    <span>App-Daten</span>
+                                    <code id="settingsAppHome">-</code>
+                                </div>
+                                <div class="settings-path-item">
+                                    <span>Serverdaten</span>
+                                    <code id="settingsDataDir">-</code>
+                                </div>
+                                <div class="settings-path-item">
+                                    <span>Versionen</span>
+                                    <code id="settingsVersionsDir">-</code>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="settings-card" data-animate>
+                            <h2><i data-lucide="users"></i> Gastzugänge</h2>
+                            <p class="settings-intro">Erstelle Zugriffscodes, die nur einen ausgewählten Server sehen
+                                und bedienen dürfen.</p>
+                            <div class="settings-grid guest-access-form">
+                                <div class="form-group">
+                                    <label for="guestAccessName">Name</label>
+                                    <input type="text" id="guestAccessName" placeholder="z. B. Freund, Team, Gast" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="guestAccessServer">Server</label>
+                                    <select id="guestAccessServer"></select>
+                                </div>
+                            </div>
+                            <div class="modal-buttons settings-actions">
+                                <button class="confirm" id="createGuestAccessBtn" type="button">Gastzugang
+                                    erstellen</button>
+                            </div>
+                            <div class="guest-access-result hidden" id="guestAccessResult"></div>
+                            <div class="guest-access-list" id="guestAccessList"></div>
+                        </section>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for editing file -->
+    <div class="modal hidden" id="fileEditorModal">
+        <div class="card modal-content editor-modal">
+            <h2 id="editorFileName">Datei bearbeiten</h2>
+            <textarea id="fileContentEditor" spellcheck="false"></textarea>
+            <div class="modal-buttons">
+                <button class="cancel" id="cancelEditFile">Abbrechen</button>
+                <button class="confirm" id="saveFileContent">Speichern</button>
+            </div>
+            <div class="message" id="editorMessage"></div>
+        </div>
+    </div>
+
+    <!-- Modal for adding server -->
+    <div class="modal hidden" id="addServerModal">
+        <div class="card modal-content create-server-modal">
+            <h2>Neuen Server erstellen</h2>
+            <p class="modal-intro">Wähle zuerst deine lokale Start-JAR und lade bei Bedarf neue Serverdateien oder
+                Modpacks direkt aus dem Modal nach.</p>
+            <div class="create-server-layout">
+                <div class="create-server-main">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="newServerName" placeholder="z. B. Survival" />
+                    </div>
+                    <div class="form-group">
+                        <label>Typ</label>
+                        <select id="newServerType">
+                            <option value="minecraft">Minecraft Server</option>
+                            <option value="velocity">Velocity Proxy</option>
+                        </select>
+                        <div class="field-help" id="serverTypeHelp">Standardmäßig wird ein normaler Minecraft-Server mit
+                            Start-JAR erstellt.</div>
+                    </div>
+                    <div class="velocity-config hidden" id="velocityConfig">
+                        <div class="form-group">
+                            <label>Velocity-Port</label>
+                            <input type="number" id="newVelocityPort" min="1" max="65535" value="25565" />
+                            <div class="field-help">Dieser Port wird als lokaler Proxy-Port in `velocity.toml`
+                                eingetragen.</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Zielserver im Verbund</label>
+                            <div class="velocity-targets" id="velocityTargets"></div>
+                            <div class="field-help">Wähle bestehende Minecraft-Server, die der Proxy zusammenfassen
+                                soll. Die Backends müssen eigene lokale Ports haben.</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="label-row">
+                            <label>Lokale Start-JAR</label>
+                            <button type="button" class="text-btn" id="uploadJarBtn">JAR hochladen</button>
+                        </div>
+                        <select id="newServerJar">
+                            <!-- Loaded from API -->
+                        </select>
+                        <div class="field-help">Hier erscheinen nur direkt startbare `.jar`-Dateien aus `/versions`.
+                        </div>
+                        <input type="file" id="jarUploadInput" class="hidden" accept=".jar,application/java-archive" />
+                    </div>
+                    <div class="remote-browser" id="remoteVersionsContainer">
+                        <div class="label-row">
+                            <label>Neue Serverdateien herunterladen</label>
+                            <span class="remote-source-label" id="remoteSourceLabel">Quelle: Paper</span>
+                        </div>
+                        <div class="source-switch" id="sourceSwitch">
+                            <button type="button" class="source-pill active" data-remote-source="paper">Paper</button>
+                            <button type="button" class="source-pill" data-remote-source="modrinth">Modrinth</button>
+                            <button type="button" class="source-pill"
+                                data-remote-source="curseforge">CurseForge</button>
+                        </div>
+                        <div class="remote-note" id="remoteSourceNote">Lädt aktuelle Paper-Builds als startbare JAR.
+                        </div>
+                        <div class="search-row remote-search-row">
+                            <input type="text" id="remoteSearch" placeholder="Suchen, z. B. 1.21.1 oder Better MC..." />
+                            <button type="button" id="refreshRemoteBtn">Suchen</button>
+                        </div>
+                        <div class="remote-list" id="remoteList">
+                            <!-- Loaded from API -->
+                        </div>
+                    </div>
+                </div>
+                <aside class="create-server-side">
+                    <div class="source-summary">
+                        <h3>Quellen</h3>
+                        <p>Paper liefert direkt startbare Server-JARs.</p>
+                        <p>Modrinth und CurseForge können Modpacks und Server-Archive nach `/versions` laden.</p>
+                        <p>Bei Modrinth wird zuerst nach einer servertauglichen Datei oder einem Serverpack gesucht.</p>
+                        <p>Hinweis: `.zip`- oder `.mrpack`-Dateien sind nicht automatisch direkt startbar und brauchen
+                            meist noch ein Serverpack-Setup.</p>
+                    </div>
+                </aside>
+            </div>
+            <div class="download-progress hidden" id="downloadProgress">
+                <div class="spinner"></div>
+                <span id="downloadStatus">Downloade...</span>
+            </div>
+            <div class="modal-buttons">
+                <button class="cancel" id="cancelAddServer">Abbrechen</button>
+                <button class="confirm" id="confirmAddServer">Erstellen</button>
+            </div>
+            <div class="message" id="addServerMessage"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

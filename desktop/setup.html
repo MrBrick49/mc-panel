@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MC Panel Einrichtung</title>
+    <style>
+        :root {
+            --bg: #06110f;
+            --card: rgba(8, 21, 18, 0.88);
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #f8fafc;
+            --muted: #8fb4ae;
+            --accent: #22c55e;
+            --accent-hover: #16a34a;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, rgba(34, 197, 94, 0.18), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(56, 189, 248, 0.14), transparent 26%),
+                var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 460px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+            backdrop-filter: blur(18px);
+        }
+
+        .kicker {
+            display: inline-block;
+            margin-bottom: 12px;
+            font-size: 12px;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #9be7b3;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 34px;
+            line-height: 1.08;
+        }
+
+        p {
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.34);
+            color: var(--text);
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+        }
+
+        .hint {
+            margin: 14px 0 20px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 15px 18px;
+            background: linear-gradient(135deg, var(--accent) 0%, #15803d 100%);
+            color: white;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, var(--accent-hover) 0%, #166534 100%);
+        }
+
+        button:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .message {
+            min-height: 24px;
+            margin-top: 14px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .message.error {
+            color: var(--danger);
+        }
+
+        .message.success {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <span class="kicker">First Start</span>
+        <h1>Passwort festlegen</h1>
+        <p>Beim ersten Start legst du hier das Admin-Passwort für dein MC Panel fest. Danach öffnet sich automatisch die eigentliche Software.</p>
+        <div class="stack">
+            <input id="password" type="password" placeholder="Neues Passwort" />
+            <input id="confirmPassword" type="password" placeholder="Passwort wiederholen" />
+            <input id="curseforgeApiKey" type="text" placeholder="CurseForge API-Key (optional)" />
+        </div>
+        <div class="hint">Mindestens 6 Zeichen. Den CurseForge-Schlüssel brauchst du nur für Modpack-Suche direkt im Panel.</div>
+        <button id="submitBtn">Speichern und Starten</button>
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirmPassword');
+        const curseforgeApiKey = document.getElementById('curseforgeApiKey');
+        const submitBtn = document.getElementById('submitBtn');
+        const message = document.getElementById('message');
+
+        function setMessage(text, isError = false) {
+            message.textContent = text || '';
+            message.className = `message${text ? isError ? ' error' : ' success' : ''}`;
+        }
+
+        async function submit() {
+            submitBtn.disabled = true;
+            setMessage('');
+
+            try {
+                const result = await window.mcPanelSetup.submit({
+                    password: password.value,
+                    confirmPassword: confirmPassword.value,
+                    curseforgeApiKey: curseforgeApiKey.value
+                });
+
+                if (!result.ok) {
+                    setMessage(result.message || 'Einrichtung fehlgeschlagen.', true);
+                    return;
+                }
+
+                setMessage('Gespeichert. MC Panel wird geöffnet.');
+            } catch (error) {
+                setMessage(error.message || 'Einrichtung fehlgeschlagen.', true);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        submitBtn.addEventListener('click', submit);
+        [password, confirmPassword, curseforgeApiKey].forEach((field) => {
+            field.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter') submit();
+            });
+        });
+
+        password.focus();
+    </script>
+</body>
+</html>

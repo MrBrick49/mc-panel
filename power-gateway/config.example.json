@@ -1,0 +1,17 @@
+{
+  "listenHost": "0.0.0.0",
+  "listenPort": 25565,
+  "targetHost": "192.168.178.50",
+  "targetPort": 25565,
+  "wakeMac": "AA:BB:CC:DD:EE:FF",
+  "broadcastAddress": "255.255.255.255",
+  "wolPort": 9,
+  "panelBaseUrl": "http://192.168.178.50:3210",
+  "panelPassword": "",
+  "panelServerId": "",
+  "panelStartEnabled": true,
+  "panelRetryDelayMs": 5000,
+  "connectTimeoutMs": 2500,
+  "retryDelayMs": 3000,
+  "maxWaitMs": 180000
+}

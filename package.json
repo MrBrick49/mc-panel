@@ -1,0 +1,51 @@
+{
+    "name": "mc-server-panel",
+    "version": "1.0.0",
+    "description": "Webpanel zum Steuern eines Minecraft-Servers",
+    "main": "desktop/main.js",
+    "scripts": {
+        "start": "node server.js",
+        "gateway": "node power-gateway/gateway.js power-gateway/config.json",
+        "desktop": "electron .",
+        "pack": "electron-builder --dir",
+        "dist": "electron-builder"
+    },
+    "dependencies": {
+        "dotenv": "^16.4.5",
+        "express": "^4.21.0",
+        "fs-extra": "^11.3.4",
+        "multer": "^2.1.1",
+        "socket.io": "^4.8.1"
+    },
+    "devDependencies": {
+        "electron": "^36.9.5",
+        "electron-builder": "^26.8.1"
+    },
+    "build": {
+        "appId": "de.leo.mcpanel",
+        "productName": "MC Panel",
+        "files": [
+            "**/*",
+            "!.env",
+            "!data{,/**}",
+            "!versions{,/**}",
+            "!minecraft-server{,/**}",
+            "!scratch{,/**}",
+            "!.codex{,/**}"
+        ],
+        "directories": {
+            "output": "dist"
+        },
+        "win": {
+            "target": "nsis",
+            "icon": "assets/app-icon.ico",
+            "signAndEditExecutable": false
+        },
+        "nsis": {
+            "oneClick": false,
+            "allowToChangeInstallationDirectory": true,
+            "createDesktopShortcut": true,
+            "shortcutName": "MC Panel"
+        }
+    }
+}

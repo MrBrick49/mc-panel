@@ -1,0 +1,176 @@
+{
+  "setupCompleted": false,
+  "auth": {
+    "passwordHash": "",
+    "passwordSalt": "",
+    "guests": [
+      {
+        "id": "9e1dfb6b2c2593d0",
+        "name": "122",
+        "passwordHash": "a2e814b568c9d63d07b28f3f16fe379865cf58b0f9a7a4592d19459c9802c3efed0bc7b1a602351b8786a197e39929a5ac75298ee65b2c6c78d76be291ec52b8",
+        "passwordSalt": "f3b89f1e859e0ae98e06d16e94a2448a",
+        "serverIds": [
+          "1_1776009883203"
+        ],
+        "createdAt": "2026-05-17T13:12:48.743Z",
+        "lastLoginAt": null,
+        "lastIp": "",
+        "lastAccessAt": null,
+        "auditLog": []
+      },
+      {
+        "id": "8c695e40ff244546",
+        "name": "Leo",
+        "passwordHash": "b92ae4c9a9620fd5e459192b2866388ef8a44b1433a18ed18be755884de177e560d947c12f9d9adc7bf95f011644bac10ac214a37bed6d8d4a79dedfc9588a9c",
+        "passwordSalt": "c7cdea4cff6e9232854bcfbeb7b6b3b1",
+        "serverIds": [
+          "1_1776009883203"
+        ],
+        "createdAt": "2026-05-17T13:13:45.959Z",
+        "lastLoginAt": "2026-05-17T13:19:11.165Z",
+        "lastIp": "127.0.0.1",
+        "lastAccessAt": "2026-05-17T13:19:51.917Z",
+        "auditLog": [
+          {
+            "at": "2026-05-17T13:18:11.349Z",
+            "ip": "127.0.0.1",
+            "serverId": "",
+            "action": "login",
+            "detail": "Gast hat sich angemeldet."
+          },
+          {
+            "at": "2026-05-17T13:18:17.501Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "server:start",
+            "detail": "Startvorgang eingeleitet."
+          },
+          {
+            "at": "2026-05-17T13:18:28.830Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:18:32.451Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "server:start",
+            "detail": "Startvorgang eingeleitet."
+          },
+          {
+            "at": "2026-05-17T13:18:52.907Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "server:stop",
+            "detail": "Stop-Befehl gesendet."
+          },
+          {
+            "at": "2026-05-17T13:19:11.165Z",
+            "ip": "127.0.0.1",
+            "serverId": "",
+            "action": "login",
+            "detail": "Gast hat sich angemeldet."
+          },
+          {
+            "at": "2026-05-17T13:19:27.673Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:28.888Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.061Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.222Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.382Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.544Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.713Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.847Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:29.989Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "memory:update",
+            "detail": "RAM gesetzt: 4G"
+          },
+          {
+            "at": "2026-05-17T13:19:33.733Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "server:start",
+            "detail": "Startvorgang eingeleitet."
+          },
+          {
+            "at": "2026-05-17T13:19:51.917Z",
+            "ip": "127.0.0.1",
+            "serverId": "1_1776009883203",
+            "action": "server:stop",
+            "detail": "Stop-Befehl gesendet."
+          }
+        ]
+      }
+    ]
+  },
+  "integrations": {
+    "curseforgeApiKey": ""
+  },
+  "remoteAccess": {
+    "enabled": false,
+    "port": 3210
+  },
+  "powerGateway": {
+    "defaultStartServerId": ""
+  },
+  "hostPower": {
+    "shutdownAfterIdle": false,
+    "serverIdleShutdownMinutes": 30,
+    "shutdownDelayMinutes": 1,
+    "shutdownCommand": "shutdown /s /t 60",
+    "shutdownCancelCommand": "shutdown /a"
+  },
+  "configuredAt": null,
+  "updatedAt": "2026-05-17T13:19:51.917Z"
+}
